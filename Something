@@ -1,0 +1,1121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>A Soft Note For You</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-pink: #fff0f5;
+      --bg-cream: #fff9fb;
+      --pink-soft: #ffd6e5;
+      --pink-mid: #ffadc8;
+      --pink-main: #ff7ea8;
+      --pink-deep: #e05285;
+      --lavender: #f0e6ff;
+      --peach: #fff0e5;
+      --text-main: #4a3340;
+      --text-soft: #7d5b6e;
+      --card-white: rgba(255, 255, 255, 0.92);
+      --shadow-soft: 0 12px 30px rgba(224, 82, 133, 0.12);
+      --shadow-btn: 0 6px 16px rgba(255, 126, 168, 0.28);
+      --radius-lg: 28px;
+      --radius-md: 20px;
+      --radius-pill: 999px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: 'Quicksand', sans-serif;
+      color: var(--text-main);
+      background:
+        radial-gradient(circle at 15% 15%, #ffe0ec 0%, transparent 40%),
+        radial-gradient(circle at 85% 20%, #f5e6ff 0%, transparent 40%),
+        radial-gradient(circle at 50% 90%, #ffebf2 0%, transparent 45%),
+        var(--bg-pink);
+      overflow-x: hidden;
+      padding-bottom: 100px;
+    }
+
+    /* Floating sparkles background */
+    .bg-deco {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 0;
+    }
+
+    .float-item {
+      position: absolute;
+      opacity: 0.45;
+      animation: floatUp linear infinite;
+      user-select: none;
+    }
+
+    @keyframes floatUp {
+      0% { transform: translateY(105vh) rotate(0deg); opacity: 0; }
+      15% { opacity: 0.5; }
+      85% { opacity: 0.4; }
+      100% { transform: translateY(-10vh) rotate(25deg); opacity: 0; }
+    }
+
+    /* Header & Music Control */
+    .top-bar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 16px 20px;
+      backdrop-filter: blur(10px);
+      background: rgba(255, 240, 245, 0.72);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1.15rem;
+      font-weight: 600;
+      color: var(--pink-deep);
+    }
+
+    .brand-dot {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--pink-mid), var(--pink-main));
+      display: grid;
+      place-items: center;
+      color: #fff;
+      font-size: 1rem;
+      box-shadow: var(--shadow-btn);
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .icon-pill {
+      border: none;
+      background: var(--card-white);
+      color: var(--pink-deep);
+      font-family: 'Quicksand', sans-serif;
+      font-weight: 700;
+      font-size: 0.86rem;
+      padding: 9px 14px;
+      border-radius: var(--radius-pill);
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(224, 82, 133, 0.14);
+      transition: transform 0.18s ease, background 0.2s ease;
+    }
+
+    .icon-pill:hover {
+      transform: translateY(-2px);
+      background: #fff;
+    }
+
+    .icon-pill:active {
+      transform: scale(0.94);
+    }
+
+    .icon-pill.playing {
+      background: linear-gradient(135deg, #ff99ba, #ff70a0);
+      color: #fff;
+    }
+
+    /* Main Container */
+    .container {
+      position: relative;
+      z-index: 2;
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 6px 18px 24px;
+    }
+
+    /* Desktop Top Tabs */
+    .desktop-nav {
+      display: none;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.72);
+      padding: 6px;
+      border-radius: var(--radius-pill);
+      margin-bottom: 20px;
+      box-shadow: var(--shadow-soft);
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    @media (min-width: 720px) {
+      .desktop-nav { display: flex; }
+      .bottom-nav { display: none !important; }
+      body { padding-bottom: 40px; }
+    }
+
+    .nav-tab {
+      border: none;
+      background: transparent;
+      color: var(--text-soft);
+      font-family: 'Quicksand', sans-serif;
+      font-weight: 700;
+      font-size: 0.9rem;
+      padding: 10px 16px;
+      border-radius: var(--radius-pill);
+      cursor: pointer;
+      transition: all 0.22s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .nav-tab.active {
+      background: linear-gradient(135deg, var(--pink-mid), var(--pink-main));
+      color: #fff;
+      box-shadow: var(--shadow-btn);
+    }
+
+    /* Pages */
+    .page {
+      display: none;
+      animation: fadeSlide 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .page.active {
+      display: block;
+    }
+
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(14px) scale(0.985); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    /* Cards */
+    .hero-card {
+      background: linear-gradient(135deg, #ff9ebb 0%, #ffb8d0 55%, #ffd9e8 100%);
+      border-radius: var(--radius-lg);
+      padding: 28px 24px;
+      color: #fff;
+      box-shadow: 0 16px 34px rgba(255, 126, 168, 0.26);
+      position: relative;
+      overflow: hidden;
+      margin-bottom: 18px;
+    }
+
+    .hero-card::after {
+      content: "🌸";
+      position: absolute;
+      right: 18px;
+      bottom: -8px;
+      font-size: 4.5rem;
+      opacity: 0.28;
+      transform: rotate(-12deg);
+      pointer-events: none;
+    }
+
+    .hero-badge {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.3);
+      padding: 6px 14px;
+      border-radius: var(--radius-pill);
+      font-size: 0.82rem;
+      font-weight: 700;
+      margin-bottom: 12px;
+      backdrop-filter: blur(4px);
+    }
+
+    .hero-card h1 {
+      font-family: 'Fredoka', sans-serif;
+      font-size: clamp(1.65rem, 4.5vw, 2.15rem);
+      margin: 0 0 10px;
+      line-height: 1.25;
+      font-weight: 600;
+    }
+
+    .hero-card p {
+      margin: 0 0 20px;
+      font-size: 1rem;
+      line-height: 1.65;
+      max-width: 540px;
+      font-weight: 500;
+    }
+
+    .card {
+      background: var(--card-white);
+      border-radius: var(--radius-lg);
+      padding: 22px;
+      box-shadow: var(--shadow-soft);
+      margin-bottom: 16px;
+      border: 1.5px solid rgba(255, 198, 219, 0.65);
+    }
+
+    .card h2 {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1.32rem;
+      color: var(--pink-deep);
+      margin: 0 0 8px;
+      font-weight: 600;
+    }
+
+    .card p {
+      margin: 0 0 12px;
+      line-height: 1.72;
+      color: var(--text-main);
+      font-size: 0.98rem;
+    }
+
+    .card p:last-child {
+      margin-bottom: 0;
+    }
+
+    /* Buttons */
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .btn-white {
+      border: none;
+      background: #fff;
+      color: var(--pink-deep);
+      font-family: 'Quicksand', sans-serif;
+      font-weight: 700;
+      font-size: 0.92rem;
+      padding: 11px 20px;
+      border-radius: var(--radius-pill);
+      cursor: pointer;
+      box-shadow: 0 8px 18px rgba(173, 55, 96, 0.14);
+      transition: transform 0.16s ease, box-shadow 0.2s ease;
+    }
+
+    .btn-pink {
+      border: none;
+      background: linear-gradient(135deg, var(--pink-mid), var(--pink-main));
+      color: #fff;
+      font-family: 'Quicksand', sans-serif;
+      font-weight: 700;
+      font-size: 0.92rem;
+      padding: 11px 20px;
+      border-radius: var(--radius-pill);
+      cursor: pointer;
+      box-shadow: var(--shadow-btn);
+      transition: transform 0.16s ease, filter 0.2s ease;
+    }
+
+    .btn-soft {
+      border: 1.5px solid var(--pink-soft);
+      background: var(--bg-cream);
+      color: var(--pink-deep);
+      font-family: 'Quicksand', sans-serif;
+      font-weight: 700;
+      font-size: 0.88rem;
+      padding: 9px 16px;
+      border-radius: var(--radius-pill);
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .btn-white:hover, .btn-pink:hover, .btn-soft:hover {
+      transform: translateY(-2px);
+    }
+
+    .btn-white:active, .btn-pink:active, .btn-soft:active {
+      transform: scale(0.94);
+    }
+
+    /* Quick Grid on Home */
+    .quick-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    .mini-tile {
+      background: var(--bg-cream);
+      border: 1.5px solid var(--pink-soft);
+      border-radius: var(--radius-md);
+      padding: 16px 14px;
+      text-align: left;
+      cursor: pointer;
+      transition: transform 0.18s ease, box-shadow 0.2s ease, background 0.2s ease;
+      font-family: 'Quicksand', sans-serif;
+    }
+
+    .mini-tile:hover {
+      transform: translateY(-3px);
+      background: #fff;
+      box-shadow: var(--shadow-soft);
+    }
+
+    .mini-tile .emoji {
+      font-size: 1.55rem;
+      display: block;
+      margin-bottom: 6px;
+    }
+
+    .mini-tile .title {
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1rem;
+      color: var(--pink-deep);
+      display: block;
+      margin-bottom: 2px;
+    }
+
+    .mini-tile .sub {
+      font-size: 0.8rem;
+      color: var(--text-soft);
+      font-weight: 600;
+    }
+
+    /* Soft Pastel List Items */
+    .note-box {
+      padding: 16px 18px;
+      border-radius: var(--radius-md);
+      margin-bottom: 12px;
+      line-height: 1.68;
+    }
+
+    .note-box:last-child { margin-bottom: 0; }
+    .note-pink { background: #fff0f6; border-left: 5px solid var(--pink-main); }
+    .note-lav { background: var(--lavender); border-left: 5px solid #c39bff; }
+    .note-peach { background: var(--peach); border-left: 5px solid #ffbd91; }
+
+    .note-box strong {
+      display: block;
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1.02rem;
+      margin-bottom: 4px;
+      color: var(--text-main);
+    }
+
+    /* Mood / Gentle Check-in */
+    .mood-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .mood-btn {
+      border: 1.5px solid var(--pink-soft);
+      background: #fff;
+      color: var(--text-main);
+      padding: 8px 14px;
+      border-radius: var(--radius-pill);
+      font-family: 'Quicksand', sans-serif;
+      font-weight: 700;
+      font-size: 0.86rem;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .mood-btn.selected {
+      background: var(--pink-soft);
+      border-color: var(--pink-main);
+      color: var(--pink-deep);
+    }
+
+    .mood-reply {
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: 16px;
+      background: #fff5f9;
+      color: var(--text-soft);
+      font-size: 0.92rem;
+      font-weight: 600;
+      display: none;
+    }
+
+    .mood-reply.show { display: block; animation: fadeSlide 0.3s ease; }
+
+    /* Accordion */
+    .acc-item {
+      border: 1.5px solid var(--pink-soft);
+      border-radius: var(--radius-md);
+      background: #fff;
+      margin-bottom: 10px;
+      overflow: hidden;
+    }
+
+    .acc-btn {
+      width: 100%;
+      border: none;
+      background: #fff7fa;
+      color: var(--text-main);
+      font-family: 'Fredoka', sans-serif;
+      font-size: 0.98rem;
+      padding: 14px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .acc-content {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.32s ease, padding 0.32s ease;
+      padding: 0 18px;
+      font-size: 0.94rem;
+      line-height: 1.68;
+      color: var(--text-soft);
+    }
+
+    .acc-item.open .acc-content {
+      max-height: 260px;
+      padding: 12px 18px 16px;
+    }
+
+    /* Special Long Message Icon Button */
+    .letter-banner {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      background: linear-gradient(135deg, #ffe3ee, #f5ebff);
+      border: 1.5px solid #ffbfd6;
+      border-radius: var(--radius-md);
+      padding: 16px 18px;
+      cursor: pointer;
+      transition: transform 0.18s ease, box-shadow 0.2s ease;
+      width: 100%;
+      text-align: left;
+      font-family: 'Quicksand', sans-serif;
+      margin-top: 12px;
+    }
+
+    .letter-banner:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-soft);
+    }
+
+    .letter-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 16px;
+      background: #fff;
+      display: grid;
+      place-items: center;
+      font-size: 1.6rem;
+      box-shadow: 0 6px 14px rgba(224, 82, 133, 0.16);
+      flex-shrink: 0;
+      animation: gentleWiggle 3.2s ease-in-out infinite;
+    }
+
+    @keyframes gentleWiggle {
+      0%, 100% { transform: rotate(0deg); }
+      10% { transform: rotate(-6deg); }
+      20% { transform: rotate(6deg); }
+      30% { transform: rotate(0deg); }
+    }
+
+    /* Modal for Long Letter */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(74, 51, 64, 0.38);
+      backdrop-filter: blur(6px);
+      z-index: 60;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+
+    .modal-overlay.open {
+      display: flex;
+      animation: fadeIn 0.24s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .modal-card {
+      background: #fff;
+      max-width: 580px;
+      width: 100%;
+      max-height: 82vh;
+      border-radius: var(--radius-lg);
+      padding: 26px 24px;
+      box-shadow: 0 22px 50px rgba(74, 51, 64, 0.2);
+      overflow-y: auto;
+      position: relative;
+      border: 2px solid var(--pink-soft);
+    }
+
+    .modal-close {
+      position: sticky;
+      top: 0;
+      float: right;
+      border: none;
+      background: var(--bg-pink);
+      color: var(--pink-deep);
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      font-size: 1.1rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .modal-card h3 {
+      font-family: 'Fredoka', sans-serif;
+      color: var(--pink-deep);
+      font-size: 1.4rem;
+      margin: 0 0 12px;
+    }
+
+    .modal-card p {
+      font-size: 0.97rem;
+      line-height: 1.8;
+      color: var(--text-main);
+      margin: 0 0 14px;
+    }
+
+    /* Floating Bottom Navigation (Mobile) */
+    .bottom-nav {
+      position: fixed;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: calc(100% - 24px);
+      max-width: 500px;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(12px);
+      border-radius: var(--radius-pill);
+      padding: 8px 10px;
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      box-shadow: 0 12px 32px rgba(224, 82, 133, 0.22);
+      z-index: 30;
+      border: 1.5px solid rgba(255, 214, 229, 0.8);
+    }
+
+    .bnav-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-soft);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      font-family: 'Quicksand', sans-serif;
+      font-size: 0.7rem;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 6px 10px;
+      border-radius: 18px;
+      transition: all 0.2s ease;
+    }
+
+    .bnav-btn span.ico { font-size: 1.2rem; }
+    .bnav-btn.active {
+      color: var(--pink-deep);
+      background: var(--bg-pink);
+    }
+
+    /* Floating heart burst */
+    .pop-heart {
+      position: fixed;
+      pointer-events: none;
+      z-index: 99;
+      font-size: 1.25rem;
+      animation: burstUp 0.9s ease-out forwards;
+    }
+
+    @keyframes burstUp {
+      0% { transform: translate(-50%, -50%) scale(0.7); opacity: 1; }
+      100% { transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1.25); opacity: 0; }
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 84px;
+      left: 50%;
+      transform: translateX(-50%) translateY(16px);
+      background: #4a3340;
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: var(--radius-pill);
+      font-size: 0.86rem;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+      z-index: 80;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-deco" id="bgDeco"></div>
+
+  <!-- Top Bar -->
+  <header class="top-bar">
+    <div class="brand">
+      <div class="brand-dot">🌷</div>
+      <span>Soft Note</span>
+    </div>
+    <div class="top-actions">
+      <button class="icon-pill" id="openLetterTop" title="Read my long message">
+        💌 <span>Long Note</span>
+      </button>
+      <button class="icon-pill" id="musicBtn" title="Toggle gentle music">
+        🔇 <span id="musicLabel">Music</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Desktop Navigation -->
+    <nav class="desktop-nav" aria-label="Main navigation">
+      <button class="nav-tab active" data-target="home">🏠 Home</button>
+      <button class="nav-tab" data-target="happened">💭 What Happened</button>
+      <button class="nav-tab" data-target="sorry">🤍 My Apology</button>
+      <button class="nav-tab" data-target="feelings">🌸 What I Felt</button>
+      <button class="nav-tab" data-target="peace">☁️ Peace & Space</button>
+    </nav>
+
+    <!-- PAGE 1: HOME -->
+    <section class="page active" id="page-home">
+      <div class="hero-card">
+        <div class="hero-badge">A gentle place to read quietly</div>
+        <h1>Hi, I made this soft little space for you</h1>
+        <p>You do not have to reply, agree, or figure anything out right now. I only wanted to put my honest words somewhere calm and warm, whenever you feel like reading them.</p>
+        <div class="btn-row">
+          <button class="btn-white" data-go="happened">Read softly ✨</button>
+          <button class="btn-soft" id="openLetterHero">💌 Open my long letter</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Explore at your own pace</h2>
+        <p>Tap any card below to jump straight to what you feel comfortable reading today.</p>
+        <div class="quick-grid">
+          <button class="mini-tile" data-go="happened">
+            <span class="emoji">💭</span>
+            <span class="title">What Happened</span>
+            <span class="sub">Softly looking back</span>
+          </button>
+          <button class="mini-tile" data-go="sorry">
+            <span class="emoji">🤍</span>
+            <span class="title">My Apology</span>
+            <span class="sub">Owning my part</span>
+          </button>
+          <button class="mini-tile" data-go="feelings">
+            <span class="emoji">🌸</span>
+            <span class="title">What I Felt</span>
+            <span class="sub">Honest and calm</span>
+          </button>
+          <button class="mini-tile" data-go="peace">
+            <span class="emoji">☁️</span>
+            <span class="title">Peace & Space</span>
+            <span class="sub">No weight on you</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>How are you feeling right now?</h2>
+        <p>This stays only on your screen. It is just a tiny check in for your own comfort.</p>
+        <div class="mood-row">
+          <button class="mood-btn" data-mood="Tired, I just need rest today. Take your time and be gentle with yourself.">😴 Tired</button>
+          <button class="mood-btn" data-mood="A little heavy is completely okay. You are allowed to close this anytime you want.">🌧️ A bit heavy</button>
+          <button class="mood-btn" data-mood="Calm is a lovely place to be. Thank you for pausing here for a moment.">🌷 Calm</button>
+          <button class="mood-btn" data-mood="Still thinking things through is totally fine. There is no rush for anything.">☁️ Still thinking</button>
+        </div>
+        <div class="mood-reply" id="moodReply"></div>
+      </div>
+    </section>
+
+    <!-- PAGE 2: WHAT HAPPENED -->
+    <section class="page" id="page-happened">
+      <div class="card">
+        <h2>💭 What Happened</h2>
+        <p>When I think back to our big argument, I do not want to look at it with anger anymore. I just want to describe softly how things turned heavy from my side, without putting blame on you.</p>
+        <div class="note-box note-pink">
+          <strong>When emotions got too loud</strong>
+          Both of us were carrying hurt feelings at the same time, and somewhere along the way our words started reacting to pain instead of listening gently to each other.
+        </div>
+        <div class="note-box note-lav">
+          <strong>Why my tone shifted</strong>
+          I felt overwhelmed and misunderstood in that moment, and instead of slowing down or asking for a quiet pause, I let my frustration speak first.
+        </div>
+        <div class="note-box note-peach">
+          <strong>What I realize now</strong>
+          Neither of us deserved that heavy atmosphere. Looking back with calmer eyes helps me see that silence and gentleness would have been much kinder than arguing back.
+        </div>
+        <div class="btn-row">
+          <button class="btn-pink" data-go="sorry">Next: My Apology →</button>
+          <button class="btn-soft" id="breatheBtn">Take a soft breath 🫧</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- PAGE 3: MY APOLOGY -->
+    <section class="page" id="page-sorry">
+      <div class="card">
+        <h2>🤍 My Apology</h2>
+        <p>I am genuinely sorry for my part in making things feel hard and uncomfortable for you. I want to say it plainly, without excuses.</p>
+        <div class="note-box note-pink">
+          <strong>Sorry for how I spoke</strong>
+          Even when I was upset, the way I reacted and the sharpness in my words were not fair to you.
+        </div>
+        <div class="note-box note-peach">
+          <strong>Sorry for adding weight to your day</strong>
+          I know carrying heavy conversations can be exhausting, and I regret bringing more stress into your space.
+        </div>
+        <div class="note-box note-lav">
+          <strong>No expectation attached</strong>
+          You never owe me forgiveness, a reply, or any reaction. Saying sorry simply matters to me because your peace matters.
+        </div>
+
+        <button class="letter-banner" id="openLetterSorry">
+          <div class="letter-icon">💌</div>
+          <div>
+            <strong style="font-family: 'Fredoka', sans-serif; color: var(--pink-deep); font-size: 1.02rem; display: block;">Read my longer letter</strong>
+            <span style="font-size: 0.86rem; color: var(--text-soft); font-weight: 600;">Tap this icon whenever you want to read the full soft message.</span>
+          </div>
+        </button>
+
+        <div class="btn-row">
+          <button class="btn-pink" data-go="feelings">Next: What I Felt →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- PAGE 4: WHAT I FELT -->
+    <section class="page" id="page-feelings">
+      <div class="card">
+        <h2>🌸 What I Felt</h2>
+        <p>Below are a few honest pieces of why I reacted the way I did. You can tap any section to open or close it gently.</p>
+
+        <div class="acc-item">
+          <button class="acc-btn">
+            <span>Why I seemed upset</span>
+            <span>＋</span>
+          </button>
+          <div class="acc-content">
+            Underneath my frustration, I mostly felt hurt and unsure of how to express what I was carrying in a calm way. I let small worries pile up until they spilled out all at once.
+          </div>
+        </div>
+
+        <div class="acc-item">
+          <button class="acc-btn">
+            <span>What I wish I had done instead</span>
+            <span>＋</span>
+          </button>
+          <div class="acc-content">
+            I wish I had stepped back, taken a quiet hour to cool down, and spoken softly instead of letting the heat of the moment guide my words.
+          </div>
+        </div>
+
+        <div class="acc-item">
+          <button class="acc-btn">
+            <span>How I feel about it now</span>
+            <span>＋</span>
+          </button>
+          <div class="acc-content">
+            My heart feels much calmer now. I do not want to hold onto anger or replay the argument in my head. I only wish both of us lighter and more peaceful days ahead.
+          </div>
+        </div>
+
+        <div class="btn-row">
+          <button class="btn-pink" data-go="peace">Next: Peace & Space →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- PAGE 5: PEACE & SPACE -->
+    <section class="page" id="page-peace">
+      <div class="card">
+        <h2>☁️ Peace & Space</h2>
+        <p>I do not want to make promises that feel heavy, or give you anything to carry or wait for. Everything here is simply meant to leave you with calm air.</p>
+
+        <div class="note-box note-lav">
+          <strong>You do not have to do anything</strong>
+          There is no action needed from you, no message you need to write, and no answer you need to find.
+        </div>
+        <div class="note-box note-pink">
+          <strong>No pressure on tomorrow</strong>
+          Whatever happens next is completely okay. I am not asking you to hold onto hope, expectations, or any kind of burden.
+        </div>
+        <div class="note-box note-peach">
+          <strong>A quiet wish for you</strong>
+          I simply hope you eat well, get gentle sleep, and have soft days ahead that feel light on your mind.
+        </div>
+
+        <div class="btn-row">
+          <button class="btn-pink" id="sendWarmthBtn">Tap for a gentle sparkle ✨</button>
+          <button class="btn-soft" id="openLetterPeace">💌 Read full note</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Mobile Bottom Navigation -->
+  <nav class="bottom-nav" aria-label="Bottom navigation">
+    <button class="bnav-btn active" data-target="home"><span class="ico">🏠</span><span>Home</span></button>
+    <button class="bnav-btn" data-target="happened"><span class="ico">💭</span><span>Story</span></button>
+    <button class="bnav-btn" data-target="sorry"><span class="ico">🤍</span><span>Sorry</span></button>
+    <button class="bnav-btn" data-target="feelings"><span class="ico">🌸</span><span>Felt</span></button>
+    <button class="bnav-btn" data-target="peace"><span class="ico">☁️</span><span>Peace</span></button>
+  </nav>
+
+  <!-- Long Letter Modal -->
+  <div class="modal-overlay" id="letterModal" role="dialog" aria-modal="true" aria-labelledby="letterTitle">
+   <div class="modal-card">
+      <button class="modal-close" id="closeLetterBtn" aria-label="Close letter">×</button>
+      <h3 id="letterTitle">💌 A Longer Note From Me</h3>
+      <p>Hi,</p>
+      <p>This long message only contains things that are really repetitions of what I said before, so if you do not feel like reading it, that is completely okay. If you do choose to read it, I truly appreciate it.</p>
+      <p>I am sorry for everything that happened that you never wanted, and for any pressure that made you feel uncomfortable. In those moments, I honestly did not know what else to do except walk alongside you. My mind went blank, my heart felt confused about what to feel, and I could not even speak a single proper word.</p>
+      <p>I do not expect things to get better right away, or even quickly. Everything takes time. I only want to apologize for what happened recently, and you do not have to rush to accept it. I will still try to be the same as usual, checking in softly without asking too many questions, because I know that might bother you. If even a small message from me feels disturbing to you right now, it is okay to step back and let me know.</p>
+      <p>I respected every small decision you made yesterday. I was only confused about whether you had truly made up your mind or not, and whether I should believe it. It felt really hard for me to understand, which is why I kept asking so many questions just to be sure. I was full of doubt just trying to see if I was on the right path. I know that is a bad habit. I overthink and sometimes act impulsively.</p>
+      <p>I am truly sorry if my words or actions ever offended you or made you cry many times before. I know a simple apology cannot replace what was hurt, and I only wish that life brings you much more happiness ahead. If feeling that you do not want to be with me is truly what you wish for, that is okay. I will never force you to stay with me, because I realize my own behavior has been hard to control lately. Like I told you before, there are phases when I feel like I cannot hold myself back.</p>
+      <p>Still, please keep going and keep finding your dreams and new things that make you smile. It does not have to happen right now. Someday you will find your way. I hope you eat well and enough, get enough sleep instead of always staying up late, and stay true to your own version of yourself, whether I am around or not. You never have to place hope in me if that feels scary for you. If you ever find someone better than me, I would not stop you from being with them.</p>
+      <p>At the same time, I am always trying to change, even if it does not feel noticeable to you yet. I know I am not a perfect or good person, and I do not claim to be. When my patience runs out, I can still explode, but I try my best to make sure my words never belittle you or make you feel low. Honestly, I am just tired right now, and I know you are probably feeling the exact same way.</p>
+      <p>Discover new things if you want to. Even if you walk away, I will stay calm and keep the one promise I have always held onto, which is never abandoning you out of anger. I hope we can both understand each other better, and maybe next time we argue we can talk about it calmly, openly, and with trust. Still, if you feel that space is the best thing right now, please take it. I will never hold you back from choosing what you want.</p>
+      <p>Seeing you hurt so much only makes me want to see you happy and relieved. You are completely free to choose whether you want to make up or not, and whether you want to stay or leave. No matter what you decide, I want you to know that I still care about you deeply and I always wish the very best for you. Even if I am no longer a part of your life, I hope you remain someone with big hopes and a bright spirit. You have been so strong and wonderful today, and I hope good things always follow you in the days to come.</p>
+      <p>Thank you so much if you read all the way to the end. If you did not, that is completely fine too. I only wanted us to understand each other and not feel so distant. I am sorry if I have been too annoying all this time. If you feel more comfortable with a calmer version of me, I will work on reducing those annoying habits. That is all I can say for now. I am sorry, and please take gentle care of yourself.</p>
+      <div class="btn-row">
+        <button class="btn-pink" id="closeLetterBottom">Close softly 🌸</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // Soft background floating emojis
+    const bgDeco = document.getElementById('bgDeco');
+    const decoIcons = ['🌸', '💗', '✨', '🌷', '☁️', '🫧'];
+    for (let i = 0; i < 16; i++) {
+      const el = document.createElement('span');
+      el.className = 'float-item';
+      el.textContent = decoIcons[i % decoIcons.length];
+      el.style.left = Math.random() * 96 + '%';
+      el.style.fontSize = (14 + Math.random() * 16) + 'px';
+      el.style.animationDuration = (14 + Math.random() * 16) + 's';
+      el.style.animationDelay = (-Math.random() * 20) + 's';
+      bgDeco.appendChild(el);
+    }
+
+    // Web Audio API: Cute Tap Chime + Gentle Music Box Loop
+    let audioCtx = null;
+    let isMusicOn = false;
+    let musicTimer = null;
+    let noteIndex = 0;
+
+    // Gentle warm music box notes (C major pentatonic)
+    const melody = [523.25, 659.25, 783.99, 659.25, 587.33, 698.46, 880.00, 698.46, 523.25, 659.25, 783.99, 987.77, 880.00, 783.99, 659.25, 587.33];
+
+    function ensureAudio() {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+    }
+
+    function playTapSound(pitch = 680) {
+      ensureAudio();
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(pitch, now);
+      osc.frequency.exponentialRampToValueAtTime(pitch * 1.35, now + 0.06);
+      gain.gain.setValueAtTime(0.08, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + 0.15);
+    }
+
+    function playMusicNote(freq) {
+      if (!isMusicOn || !audioCtx) return;
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(freq, now);
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.linearRampToValueAtTime(0.045, now + 0.04);
+      gain.gain.exponentialRampToValueAtTime(0.0008, now + 1.15);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + 1.2);
+    }
+
+    const musicBtn = document.getElementById('musicBtn');
+    const musicLabel = document.getElementById('musicLabel');
+
+    musicBtn.addEventListener('click', () => {
+      ensureAudio();
+      isMusicOn = !isMusicOn;
+      if (isMusicOn) {
+        musicBtn.classList.add('playing');
+        musicBtn.firstChild.textContent = '🎵 ';
+        musicLabel.textContent = 'On';
+        playTapSound(740);
+        playMusicNote(melody[noteIndex % melody.length]);
+        noteIndex++;
+        musicTimer = setInterval(() => {
+          playMusicNote(melody[noteIndex % melody.length]);
+          noteIndex++;
+        }, 720);
+        showToast('Gentle music box is playing');
+      } else {
+        musicBtn.classList.remove('playing');
+        musicBtn.firstChild.textContent = '🔇 ';
+        musicLabel.textContent = 'Music';
+        clearInterval(musicTimer);
+        playTapSound(480);
+        showToast('Music muted');
+      }
+    });
+
+    // Heart / Sparkle burst on click
+    function spawnSparkle(x, y, count = 5) {
+      const icons = ['💗', '✨', '🌸', '🫧'];
+      for (let i = 0; i < count; i++) {
+        const span = document.createElement('span');
+        span.className = 'pop-heart';
+        span.textContent = icons[Math.floor(Math.random() * icons.length)];
+        span.style.left = x + 'px';
+        span.style.top = y + 'px';
+        span.style.setProperty('--dx', (Math.random() * 90 - 45) + 'px');
+        span.style.setProperty('--dy', (-35 - Math.random() * 55) + 'px');
+        document.body.appendChild(span);
+        setTimeout(() => span.remove(), 950);
+      }
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(t._timer);
+      t._timer = setTimeout(() => t.classList.remove('show'), 2300);
+    }
+
+    // Navigation switching
+    function goToPage(target) {
+      document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+      const activePage = document.getElementById('page-' + target);
+      if (activePage) activePage.classList.add('active');
+
+      document.querySelectorAll('.nav-tab, .bnav-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.target === target);
+      });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    document.querySelectorAll('[data-target]').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        playTapSound(640);
+        spawnSparkle(e.clientX || window.innerWidth / 2, e.clientY || 120, 3);
+        goToPage(btn.dataset.target);
+      });
+    });
+
+    document.querySelectorAll('[data-go]').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        playTapSound(720);
+        spawnSparkle(e.clientX, e.clientY, 4);
+        goToPage(btn.dataset.go);
+      });
+    });
+
+    // Mood check-in
+    const moodReply = document.getElementById('moodReply');
+    document.querySelectorAll('.mood-btn').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        playTapSound(780);
+        spawnSparkle(e.clientX, e.clientY, 4);
+        document.querySelectorAll('.mood-btn').forEach(b => b.classList.remove('selected'));
+        btn.classList.add('selected');
+        moodReply.textContent = btn.dataset.mood;
+        moodReply.classList.add('show');
+      });
+    });
+
+    // Accordion
+    document.querySelectorAll('.acc-btn').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        playTapSound(600);
+        const item = btn.parentElement;
+        const isOpen = item.classList.toggle('open');
+        btn.lastElementChild.textContent = isOpen ? '−' : '＋';
+      });
+    });
+
+    // Long Letter Modal
+    const letterModal = document.getElementById('letterModal');
+    function openLetter(e) {
+      playTapSound(820);
+      if (e && e.clientX) spawnSparkle(e.clientX, e.clientY, 5);
+      letterModal.classList.add('open');
+    }
+    function closeLetter() {
+      playTapSound(520);
+      letterModal.classList.remove('open');
+    }
+
+    ['openLetterTop', 'openLetterHero', 'openLetterSorry', 'openLetterPeace'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.addEventListener('click', openLetter);
+    });
+    document.getElementById('closeLetterBtn').addEventListener('click', closeLetter);
+    document.getElementById('closeLetterBottom').addEventListener('click', closeLetter);
+    letterModal.addEventListener('click', (e) => {
+      if (e.target === letterModal) closeLetter();
+    });
+
+    // Extra soft interactive buttons
+    document.getElementById('breatheBtn').addEventListener('click', (e) => {
+      playTapSound(560);
+      spawnSparkle(e.clientX, e.clientY, 6);
+      showToast('Inhale softly, pause, exhale slowly');
+    });
+
+    document.getElementById('sendWarmthBtn').addEventListener('click', (e) => {
+      playTapSound(860);
+      spawnSparkle(e.clientX, e.clientY, 10);
+      showToast('Sending quiet peace your way');
+    });
+  </script>
+</body>
+</html>
